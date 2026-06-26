@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сад начала работы</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <div id="garden-bg">
+    <canvas id="rain-canvas" class="rain-canvas"></canvas>
+    <canvas id="glass-canvas" class="glass-canvas"></canvas>
+    <svg class="branch-silhouette" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M310 5 C 270 15, 230 10, 200 30 C 175 47, 165 70, 140 80 C 110 92, 90 85, 60 100 C 35 112, 25 130, 5 135"
+            stroke="rgba(20,30,28,0.9)" stroke-width="4" fill="none" stroke-linecap="round" />
+      <path d="M200 30 C 195 45, 185 55, 175 65" stroke="rgba(20,30,28,0.9)" stroke-width="2.5" fill="none" stroke-linecap="round" />
+      <path d="M140 80 C 135 95, 128 105, 118 112" stroke="rgba(20,30,28,0.9)" stroke-width="2.5" fill="none" stroke-linecap="round" />
+      <path d="M60 100 C 55 112, 48 120, 38 126" stroke="rgba(20,30,28,0.9)" stroke-width="2" fill="none" stroke-linecap="round" />
+      <circle cx="178" cy="62" r="4" fill="rgba(212,166,160,0.6)" />
+      <circle cx="121" cy="110" r="3.5" fill="rgba(212,166,160,0.55)" />
+      <circle cx="41" cy="123" r="3" fill="rgba(212,166,160,0.5)" />
+      <circle cx="245" cy="20" r="3.5" fill="rgba(212,166,160,0.5)" />
+    </svg>
+
+    <!-- Бонсай на заднем плане, справа, в тумане -->
+    <svg class="bonsai-silhouette" viewBox="0 0 260 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Изогнутый ствол в стиле moyogi (неформальный вертикальный) -->
+      <path d="M 130 320 C 128 280, 145 250, 132 215 C 122 190, 145 175, 138 150 C 132 130, 150 115, 140 95 C 134 82, 148 70, 142 55"
+            stroke="rgba(15,22,20,0.85)" stroke-width="9" fill="none" stroke-linecap="round" />
+      <!-- Боковая ветвь нижняя -->
+      <path d="M 136 210 C 110 200, 90 195, 65 205" stroke="rgba(15,22,20,0.8)" stroke-width="5" fill="none" stroke-linecap="round" />
+      <!-- Боковая ветвь средняя -->
+      <path d="M 139 148 C 165 138, 185 132, 205 140" stroke="rgba(15,22,20,0.8)" stroke-width="4.5" fill="none" stroke-linecap="round" />
+      <!-- Боковая ветвь верхняя -->
+      <path d="M 141 93 C 118 84, 100 80, 80 88" stroke="rgba(15,22,20,0.8)" stroke-width="4" fill="none" stroke-linecap="round" />
+
+      <!-- Облака листвы (характерная форма бонсая) -->
+      <g fill="rgba(20,32,29,0.78)">
+        <ellipse cx="58" cy="200" rx="46" ry="22" />
+        <ellipse cx="95" cy="190" rx="38" ry="20" />
+        <ellipse cx="208" cy="136" rx="50" ry="24" />
+        <ellipse cx="168" cy="128" rx="34" ry="18" />
+        <ellipse cx="70" cy="82" rx="42" ry="20" />
+        <ellipse cx="135" cy="50" rx="48" ry="24" />
+        <ellipse cx="100" cy="42" rx="30" ry="16" />
+      </g>
+
+      <!-- Кадка -->
+      <path d="M 100 318 L 160 318 L 152 340 L 108 340 Z" fill="rgba(15,22,20,0.85)" />
+    </svg>
+  </div>
+  <canvas id="bonsai-drip-canvas" class="bonsai-drip-canvas"></canvas>
+  <div class="puddle-reflection"></div>
+
+  <audio id="lofi-audio" loop preload="auto">
+    <source src="/audio/lofi.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div id="app">
+
+    <header class="title-block">
+      <p class="eyebrow">言葉の庭</p>
+      <h1>Сад начала работы</h1>
+      <p class="subtitle">Маленький ритуал перед тем, как сесть за дело</p>
+    </header>
+
+    <!-- Ритуал -->
+    <section id="ritual-card" class="glass-card">
+      <p class="section-label">Ритуал запуска</p>
+      <div id="steps-container"></div>
+      <button id="start-ritual-btn" class="primary-btn" disabled style="margin-top: 8px;">
+        Начать 5 минут
+      </button>
+    </section>
+
+    <!-- Таймер запуска -->
+    <section id="timer-card" class="glass-card hidden">
+      <p class="section-label">Таймер запуска</p>
+      <p class="timer-hint">Просто 5 минут — дальше как пойдёт</p>
+      <div id="timer-display" class="timer-display">05:00</div>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button id="timer-pause-btn" class="secondary-btn">Пауза</button>
+        <button id="timer-skip-btn" class="secondary-btn">Пропустить, я уже готов</button>
+      </div>
+    </section>
+
+    <!-- Активная сессия -->
+    <section id="session-card" class="glass-card hidden">
+      <p class="section-label">Текущая сессия</p>
+      <div id="session-clock" class="session-clock"></div>
+      <button id="end-session-btn" class="primary-btn">Закончить сессию</button>
+    </section>
+
+    <!-- Топ-3 -->
+    <section class="glass-card">
+      <p class="section-label">Лучшие сессии</p>
+      <div id="top-list" class="top-list"></div>
+    </section>
+
+    <!-- История -->
+    <section class="glass-card">
+      <p class="section-label">История</p>
+      <div id="history-list"></div>
+    </section>
+
+  </div>
+
+  <!-- Модалка завершения сессии -->
+  <div id="end-modal-overlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3>Что удалось сделать?</h3>
+      <p>Необязательно — можно просто закрыть без записи</p>
+      <textarea id="end-modal-note" placeholder="Например: доделал авторизацию, разобрался с багом в..."></textarea>
+      <div class="modal-actions">
+        <button id="end-modal-skip" class="secondary-btn">Пропустить</button>
+        <button id="end-modal-confirm" class="primary-btn" style="width: auto;">Сохранить и завершить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="audio-bar" class="audio-bar">
+    <button id="audio-toggle-btn">🔊</button>
+    <span>lofi · сад под дождём</span>
+  </div>
+
+  <script src="/js/rain.js"></script>
+  <script src="/js/glass.js"></script>
+  <script src="/js/bonsai-drip.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

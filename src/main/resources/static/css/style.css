@@ -1,0 +1,526 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --garden-deep: #1a2e2c;
+  --garden-mid: #2c4a44;
+  --garden-soft: #4a6b62;
+  --garden-mist: #7d9d8f;
+  --garden-pale: #c9d8c8;
+  --rain-blue: #3a5a6e;
+  --dusk-pink: #d4a6a0;
+  --dusk-pink-soft: #e8c9c0;
+  --paper: #f3efe6;
+  --ink: #233331;
+  --ink-soft: rgba(35, 51, 49, 0.65);
+  --glass: rgba(243, 239, 230, 0.08);
+  --glass-border: rgba(201, 216, 200, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(180deg, var(--garden-deep) 0%, var(--garden-mid) 45%, var(--rain-blue) 100%);
+  color: var(--paper);
+  overflow-x: hidden;
+  position: relative;
+}
+
+#garden-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#garden-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(125, 157, 143, 0.25), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(212, 166, 160, 0.12), transparent 60%);
+  filter: blur(2px);
+}
+
+/* Виньетка — мягкое затемнение по краям, придаёт глубину кадра */
+#garden-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 50%, rgba(8, 16, 15, 0.45) 100%);
+}
+
+.rain-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.glass-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+/* Силуэт ветки сакуры сверху — задаёт композицию кадра как в аниме */
+.branch-silhouette {
+  position: absolute;
+  top: -20px;
+  right: -40px;
+  width: 320px;
+  height: 220px;
+  z-index: 4;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Бонсай на заднем плане справа — размыт в тумане, не конкурирует с интерфейсом */
+.bonsai-silhouette {
+  position: absolute;
+  bottom: -10px;
+  right: -10px;
+  width: 280px;
+  height: 360px;
+  z-index: 2;
+  opacity: 0.4;
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .bonsai-silhouette {
+    width: 180px;
+    height: 230px;
+    opacity: 0.28;
+  }
+}
+
+/* Канва капель, стекающих именно с кроны бонсая */
+.bonsai-drip-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Отражение в "луже" внизу экрана */
+.puddle-reflection {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 140px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(58, 90, 110, 0.12) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+header.title-block {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+header.title-block .eyebrow {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--dusk-pink-soft);
+  opacity: 0.85;
+  margin: 0 0 6px;
+  text-transform: uppercase;
+}
+
+header.title-block h1 {
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 300;
+  font-size: 28px;
+  margin: 0;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+}
+
+header.title-block .subtitle {
+  font-size: 13px;
+  color: rgba(243, 239, 230, 0.55);
+  margin-top: 8px;
+  font-weight: 300;
+}
+
+.glass-card {
+  position: relative;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 28px 26px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.18),
+    0 0 60px rgba(125, 157, 143, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.section-label {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--dusk-pink-soft);
+  text-transform: uppercase;
+  margin: 0 0 16px;
+  opacity: 0.9;
+}
+
+/* --- Ритуал --- */
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.step-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(201, 216, 200, 0.32);
+}
+
+.step-row.checked {
+  background: rgba(125, 157, 143, 0.18);
+  border-color: rgba(125, 157, 143, 0.5);
+}
+
+.step-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--dusk-pink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.step-row span {
+  font-size: 14.5px;
+  color: var(--paper);
+  font-weight: 300;
+}
+
+.step-row.checked span {
+  color: var(--garden-pale);
+}
+
+button.primary-btn {
+  width: 100%;
+  padding: 15px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 166, 160, 0.5);
+  background: rgba(212, 166, 160, 0.15);
+  color: var(--dusk-pink-soft);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+button.primary-btn:hover:not(:disabled) {
+  background: rgba(212, 166, 160, 0.28);
+  border-color: rgba(212, 166, 160, 0.8);
+}
+
+button.primary-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+button.secondary-btn {
+  padding: 11px 20px;
+  font-size: 13.5px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--paper);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Inter', sans-serif;
+}
+
+button.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(201, 216, 200, 0.4);
+}
+
+/* --- Таймер запуска --- */
+.timer-display {
+  text-align: center;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 56px;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: var(--paper);
+  margin: 8px 0 20px;
+}
+
+.timer-hint {
+  text-align: center;
+  font-size: 13px;
+  color: rgba(243, 239, 230, 0.55);
+  margin-bottom: 20px;
+}
+
+/* --- Активная сессия --- */
+.session-clock {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.session-clock .big-time {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 44px;
+  font-weight: 300;
+  color: var(--garden-pale);
+  letter-spacing: 0.03em;
+}
+
+.session-clock .label {
+  font-size: 12px;
+  color: rgba(243, 239, 230, 0.5);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.session-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dusk-pink);
+  margin-right: 8px;
+  animation: pulse-dot 2s infinite ease-in-out;
+  vertical-align: middle;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* --- Топ-3 --- */
+.top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
+}
+
+.top-rank {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 18px;
+  color: var(--dusk-pink-soft);
+  width: 22px;
+  flex-shrink: 0;
+}
+
+.top-info {
+  flex: 1;
+}
+
+.top-duration {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--paper);
+}
+
+.top-date {
+  font-size: 12px;
+  color: rgba(243, 239, 230, 0.45);
+  margin-top: 2px;
+}
+
+.empty-hint {
+  font-size: 13px;
+  color: rgba(243, 239, 230, 0.4);
+  text-align: center;
+  padding: 16px 0;
+  font-style: italic;
+}
+
+/* --- История --- */
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--glass-border);
+  gap: 12px;
+}
+
+.history-row:last-child {
+  border-bottom: none;
+}
+
+.history-date {
+  font-size: 13px;
+  color: rgba(243, 239, 230, 0.5);
+  white-space: nowrap;
+}
+
+.history-duration {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--garden-pale);
+  white-space: nowrap;
+}
+
+.history-note {
+  font-size: 13px;
+  color: rgba(243, 239, 230, 0.6);
+  margin-top: 4px;
+  font-style: italic;
+  flex: 1;
+}
+
+/* --- Модалка завершения --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 18, 17, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+}
+
+.modal-box {
+  width: 90%;
+  max-width: 420px;
+  background: var(--garden-mid);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+}
+
+.modal-box h3 {
+  font-family: 'Noto Serif JP', serif;
+  font-weight: 300;
+  font-size: 18px;
+  margin: 0 0 6px;
+  color: var(--paper);
+}
+
+.modal-box p {
+  font-size: 13px;
+  color: rgba(243, 239, 230, 0.55);
+  margin: 0 0 16px;
+}
+
+.modal-box textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--paper);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  resize: vertical;
+  margin-bottom: 16px;
+}
+
+.modal-box textarea::placeholder {
+  color: rgba(243, 239, 230, 0.3);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* --- Аудио / музыка --- */
+.audio-bar {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(26, 46, 44, 0.7);
+  border: 1px solid var(--glass-border);
+  border-radius: 30px;
+  padding: 8px 16px;
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  color: rgba(243, 239, 230, 0.7);
+}
+
+.audio-bar button {
+  background: none;
+  border: none;
+  color: var(--dusk-pink-soft);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 216, 200, 0.2);
+  border-radius: 3px;
+}

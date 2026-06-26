@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ritual-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ritual
+      POSTGRES_USER: ritual_user
+      POSTGRES_PASSWORD: ritual_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - ritual_pgdata:/var/lib/postgresql/data
+
+volumes:
+  ritual_pgdata:
